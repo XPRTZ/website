@@ -1,6 +1,8 @@
 ---
-import { marked } from "marked";
+import { Marked } from "marked";
+import markedFootnote from "marked-footnote";
 import Container from "./Container.astro";
+
 const { article } = Astro.props;
 
 const date = new Date(article.date).toLocaleDateString("nl-NL", {
@@ -8,6 +10,13 @@ const date = new Date(article.date).toLocaleDateString("nl-NL", {
   month: "long",
   day: "numeric",
 });
+
+const marked = new Marked().use(
+  markedFootnote({
+    description: "Voetnoten",
+    backRefLabel: "Terug naar verwijzing {0}",
+  })
+);
 
 const htmlContent = await marked.parse(article.content);
 
@@ -34,13 +43,15 @@ const site = import.meta.env.PUBLIC_IMAGES_URL;
     <svg x="50%" y={-1} class="overflow-visible fill-gray-50">
       <path
         d="M-200 0h201v201h-201Z M600 0h201v201h-201Z M-400 600h201v201h-201Z M200 800h201v201h-201Z"
-        stroke-width={0}></path>
+        stroke-width={0}
+      ></path>
     </svg>
     <rect
       width="100%"
       height="100%"
       stroke-width={0}
-      fill="url(#1f932ae7-37de-4c0a-a8b0-a6e3b4d44b84)"></rect>
+      fill="url(#1f932ae7-37de-4c0a-a8b0-a6e3b4d44b84)"
+    ></rect>
   </svg>
 
   <div
@@ -50,22 +61,15 @@ const site = import.meta.env.PUBLIC_IMAGES_URL;
     <div
       class="aspect-[801/1036] w-[50.0625rem] bg-gradient-to-tr from-primary-100 to-primary-800 opacity-30"
       style="clip-path: polygon(63.1% 29.5%, 100% 17.1%, 76.6% 3%, 48.4% 0%, 44.6% 4.7%, 54.5% 25.3%, 59.8% 49%, 55.2% 57.8%, 44.4% 57.2%, 27.8% 47.9%, 35.1% 81.5%, 0% 97.7%, 39.2% 100%, 35.2% 81.4%, 97.2% 52.8%, 63.1% 29.5%);"
-    >
-    </div>
+    ></div>
   </div>
 
   <div class="overflow-hidden">
     <div class="mx-auto max-w-7xl px-6 pt-20 sm:pt-32 lg:px-8 lg:pt-16">
-      <div
-        class="mx-auto max-w-2xl gap-x-14 lg:mx-0 lg:max-w-none lg:items-center"
-      >
+      <div class="mx-auto max-w-2xl gap-x-14 lg:mx-0 lg:max-w-none lg:items-center">
         <div class="mx-auto lg:mx-0">
-          <p class="text-base/7 font-semibold text-primary-600">
-            {date}
-          </p>
-          <h1
-            class="mt-2 text-pretty text-4xl font-semibold tracking-tight text-primary-800 sm:text-5xl"
-          >
+          <p class="text-base/7 font-semibold text-primary-600">{date}</p>
+          <h1 class="mt-2 text-pretty text-4xl font-semibold tracking-tight text-primary-800 sm:text-5xl">
             {article.title}
           </h1>
           <div class="relative mt-8 flex items-center gap-x-4">
@@ -84,16 +88,14 @@ const site = import.meta.env.PUBLIC_IMAGES_URL;
             </div>
           </div>
           <div class="mt-8">
-            {
-              article.tags &&
-                article.tags.map((t) => (
-                  <div class="mr-4 inline-flex">
-                    <span class="inline-flex items-center rounded-xl bg-primary-100 px-4 py-1 text-sm/6 font-medium text-primary-700">
-                      #{t.title}
-                    </span>
-                  </div>
-                ))
-            }
+            {article.tags &&
+              article.tags.map((t) => (
+                <div class="mr-4 inline-flex">
+                  <span class="inline-flex items-center rounded-xl bg-primary-100 px-4 py-1 text-sm/6 font-medium text-primary-700">
+                    #{t.title}
+                  </span>
+                </div>
+              ))}
           </div>
         </div>
         <figure class="mt-8">
@@ -113,7 +115,8 @@ const site = import.meta.env.PUBLIC_IMAGES_URL;
               <path
                 fill-rule="evenodd"
                 d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9Z"
-                clip-rule="evenodd"></path>
+                clip-rule="evenodd"
+              ></path>
             </svg>
             Afbeelding is gegenereerd met behulp van A.I.
           </figcaption>
@@ -141,3 +144,35 @@ const site = import.meta.env.PUBLIC_IMAGES_URL;
     </div>
   </div>
 </Container>
+
+<style>
+  /* Verwijzing in de tekst en terug-link in de voetnoot */
+  .prose :global([data-footnote-ref]),
+  .prose :global([data-footnote-backref]) {
+    text-decoration: none;
+    @apply text-primary-600;
+  }
+
+  .prose :global([data-footnote-ref]:hover),
+  .prose :global([data-footnote-backref]:hover) {
+    @apply text-primary-800;
+  }
+
+  /* Verberg de standaard ↩ */
+  .prose :global([data-footnote-backref]) {
+    font-size: 0;
+  }
+
+  /* Eigen icoon: Heroicons arrow-uturn-left */
+  .prose :global([data-footnote-backref]::before) {
+    --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3'/%3E%3C/svg%3E");
+    content: "";
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    vertical-align: center;
+    background-color: currentColor;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+  }
+</style>
